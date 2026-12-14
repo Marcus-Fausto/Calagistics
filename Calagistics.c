@@ -1459,7 +1459,6 @@ int main(void)
             case 10: nextTradingDay();    break;
             case 0:
                 printf("\n  Thanks for using Calagistics. Goodbye!\n");
-                printf("  (All data was simulated - not real prices.)\n");
                 break;
         }
     } while (choice != 0);
