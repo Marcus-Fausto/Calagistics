@@ -7,7 +7,7 @@
    study the market and trade it with virtual PHP 10,000.
    ================================================================== */
 
-#include <stdio.h>
+
 
 /* ------------------------------------------------------------------
    SECTION 0: CONFIGURATION CONSTANTS
@@ -25,7 +25,7 @@
    SECTION 1: DATA STRUCTURES
    ------------------------------------------------------------------ */
 
-/* One company. It's identity, its settings, and 30 days of prices. */
+/* One company. Its identity, its settings, and 30 days of prices. */
 struct Stock {
     char   symbol[MAX_SYM];   /* ticker, e.g. "AAPL"                    */
     char   name[MAX_NAME];    /* company name                           */
@@ -65,7 +65,6 @@ unsigned long rngState = 20261127UL;
 /* Function prototypes */
 int    nextRandom(int limit);
 double dabs(double x);
-int    myStrLen(const char *s);
 int    myStrCmp(const char *a, const char *b);
 void   myStrCopy(char *dest, const char *src);
 void   toUpperCase(char *s);
@@ -109,14 +108,6 @@ double dabs(double x)
     return x;
 }
 
-/* myStrLen: counts the characters before the '\0' */
-int myStrLen(const char *s)
-{
-    int count = 0;
-    while (s[count] != '\0') count++;
-    return count;
-}
-
 /* myStrCmp: compares two strings, returns 0 when they are equal */
 int myStrCmp(const char *a, const char *b)
 {
@@ -149,7 +140,7 @@ int nextRandom(int limit)
    SECTION 3: SAFE INPUT HELPERS
    ------------------------------------------------------------------ */
 
-/* clearInputBuffer */
+/* clearInputBuffer: clears the input buffer */
 void clearInputBuffer(void)
 {
     int c;
@@ -189,6 +180,7 @@ void readSymbol(const char *prompt, char *out)
         }
         clearInputBuffer();
         toUpperCase(out);
+        if (myStrCmp(out, "0") == 0) { out[0] = '\0'; return; }
         if (findStock(out) != NULL) return;
         printf("  [!] Unknown ticker \"%s\". (See the price list shown above.)\n", out);
     }
@@ -432,7 +424,7 @@ void showStats(void)
     printf("  Avg daily swing : %9.2f%%  (volatility)\n", volPct);
     printf("  30-day trend    : %+9.2f%%\n", trend);
     printf("  Verdict         : %s\n", verdict);
-    printf("  Risk note       : %s\n", volPct > 3.0
+    printf("  Risk note       : %s\n", volPct > 1.25
            ? "HIGH volatility - large daily swings." : "Normal volatility.");
 }
 
@@ -485,14 +477,14 @@ void showMovers(void)
                 pctChange(&stocks[order[j + 1]], NUM_DAYS - 1))
                 swapInt(&order[j], &order[j + 1]);
 
-    printTitle("TOP MOVERS (30-day change)");
-    printf("  TOP GAINERS:\n");
+    printTitle("BEST PERFORMERS (30-day change)");
+    printf("  BEST PERFORMERS:\n");
     for (k = 0; k < 3; k++) {
         i = order[k];
         printf("   %d. %-6s %-14s %+7.2f%%\n", k + 1, stocks[i].symbol,
                stocks[i].name, pctChange(&stocks[i], NUM_DAYS - 1));
     }
-    printf("  TOP LOSERS:\n");
+    printf("  WORST PERFORMERS:\n");
     for (k = 0; k < 3; k++) {
         i = order[NUM_STOCKS - 1 - k];
         printf("   %d. %-6s %-14s %+7.2f%%\n", k + 1, stocks[i].symbol,
